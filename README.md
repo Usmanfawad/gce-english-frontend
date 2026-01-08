@@ -1,36 +1,183 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GCE English App
+
+A production-ready Next.js frontend for the GCE English exam paper generation platform. Built with TypeScript, Tailwind CSS, and modern React patterns.
+
+## Features
+
+- 🔐 **Authentication** - Secure signup, login, and session management with JWT
+- 📝 **Paper Generation** - AI-powered GCE O-Level English exam paper generation
+- 📄 **Document Upload** - PDF upload with OCR text extraction
+- 🎨 **Dark/Light Mode** - Full theme support with system preference detection
+- 📱 **Responsive Design** - Mobile-first, works on all screen sizes
+- ⚡ **Production Ready** - Optimized for performance and SEO
+
+## Tech Stack
+
+- **Framework**: Next.js 16 (App Router)
+- **Language**: TypeScript
+- **Styling**: Tailwind CSS v4
+- **Icons**: Lucide React
+- **Theme**: next-themes
+- **State**: React Context + Hooks
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
 
+- Node.js 18+ 
+- npm or yarn
+- GCE English Backend running on `http://localhost:8000`
+
+### Installation
+
+1. Clone the repository:
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone <repository-url>
+cd gce-english-app
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Install dependencies:
+```bash
+npm install
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. Set up environment variables:
+```bash
+cp .env.example .env.local
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+4. Update `.env.local` with your backend URL:
+```env
+NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
+```
 
-## Learn More
+5. Run the development server:
+```bash
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+6. Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project Structure
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+src/
+├── app/                    # Next.js App Router pages
+│   ├── (auth)/            # Auth pages (login, signup)
+│   ├── (dashboard)/       # Protected dashboard pages
+│   ├── globals.css        # Global styles
+│   ├── layout.tsx         # Root layout
+│   └── page.tsx           # Landing page
+├── components/
+│   ├── layout/            # Layout components (Header, Footer, etc.)
+│   ├── providers/         # Context providers
+│   └── ui/                # Reusable UI components
+├── config/
+│   └── constants.ts       # App constants and options
+├── contexts/
+│   ├── auth-context.tsx   # Authentication context
+│   └── toast-context.tsx  # Toast notifications context
+├── lib/
+│   ├── api/               # API client and endpoints
+│   ├── hooks/             # Custom React hooks
+│   └── utils.ts           # Utility functions
+└── types/
+    └── index.ts           # TypeScript type definitions
+```
 
-## Deploy on Vercel
+## Available Scripts
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `npm run dev` - Start development server
+- `npm run build` - Build for production
+- `npm run start` - Start production server
+- `npm run lint` - Run ESLint
+- `npm run lint:fix` - Fix ESLint issues
+- `npm run type-check` - Run TypeScript type checking
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Pages
+
+| Route | Description |
+|-------|-------------|
+| `/` | Landing page |
+| `/login` | User login |
+| `/signup` | User registration |
+| `/dashboard` | User dashboard (protected) |
+| `/generate` | Paper generation (protected) |
+| `/upload` | Document upload (protected) |
+| `/admin` | Admin sync dashboard (protected) |
+
+## API Integration
+
+The app integrates with the GCE English Backend API:
+
+- **Auth Endpoints**: `/auth/signup`, `/auth/login`, `/auth/me`
+- **Document Endpoints**: `/documents/generate`, `/documents/ingest`
+- **Sync Endpoints**: `/sync`, `/sync/status`
+
+See `src/lib/api/` for implementation details.
+
+## Theme Customization
+
+The app uses CSS custom properties for theming. Modify `src/app/globals.css` to customize colors:
+
+```css
+:root {
+  --background: 250 250 250;
+  --foreground: 15 23 42;
+  --primary: 99 102 241;
+  /* ... */
+}
+
+.dark {
+  --background: 2 6 23;
+  --foreground: 248 250 252;
+  /* ... */
+}
+```
+
+## Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `NEXT_PUBLIC_API_BASE_URL` | Backend API URL | `http://localhost:8000` |
+
+## Deployment
+
+### Vercel (Recommended)
+
+1. Push to GitHub
+2. Import project in Vercel
+3. Set environment variables
+4. Deploy
+
+### Docker
+
+```dockerfile
+FROM node:18-alpine AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM node:18-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/.next/standalone ./
+COPY --from=builder /app/.next/static ./.next/static
+EXPOSE 3000
+CMD ["node", "server.js"]
+```
+
+## Contributing
+
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add some amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+## License
+
+This project is private and proprietary.
